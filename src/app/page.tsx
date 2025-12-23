@@ -1,154 +1,136 @@
-import React from "react";
-import Navbar from "@/components/landing/navbar";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Shield, Users, Database, Palette } from "lucide-react";
 import Link from "next/link";
-import { Hero } from "@/components/ui/animated-hero";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { getListings } from "@/app/actions/listings";
+import { Star, CheckCircle, ArrowRight } from "lucide-react";
+import { getCategories as getCats } from "@/app/actions/common";
 
-const HomePage = () => {
-  const features = [
-    {
-      icon: <Shield className="h-5 w-5" />,
-      title: "Authentication & Authorization",
-      description:
-        "Complete auth system with email verification, password reset, and role-based access control.",
-      items: [
-        "Email & Password Auth",
-        "Session Management",
-        "Role-based Access",
-        "Account Linking",
-      ],
-    },
-    {
-      icon: <Users className="h-5 w-5" />,
-      title: "User Management",
-      description:
-        "Comprehensive user administration with advanced controls and audit capabilities.",
-      items: [
-        "User Registration",
-        "Profile Management",
-        "Ban/Unban Users",
-        "Session Revocation",
-      ],
-    },
-    {
-      icon: <Database className="h-5 w-5" />,
-      title: "Database & ORM",
-      description:
-        "Modern database setup with type-safe queries and automated migrations.",
-      items: [
-        "PostgreSQL",
-        "Drizzle ORM",
-        "Type Safety",
-        "Automated Migrations",
-      ],
-    },
-    {
-      icon: <Palette className="h-5 w-5" />,
-      title: "Modern UI/UX",
-      description:
-        "Beautiful, responsive design system with accessibility built-in.",
-      items: ["Tailwind CSS", "shadcn ui", "Dark Mode", "Mobile Responsive"],
-    },
-  ];
+async function Hero() {
+  return (
+    <section className="py-20 text-center space-y-6">
+      <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
+        Discover the Best <span className="text-primary">MCP Servers</span>
+      </h1>
+      <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+        The ultimate directory for Model Context Protocol servers. Find, integrate, and build powerful AI workflows.
+      </p>
+      <div className="flex justify-center gap-4">
+        <Button asChild size="lg">
+          <Link href="/submit">Submit MCP</Link>
+        </Button>
+        <Button variant="outline" size="lg" asChild>
+          <Link href="/promote">Promote Listing</Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
 
-  const techStack = [
-    "Next.js 15",
-    "Better Auth",
-    "PostgreSQL",
-    "Drizzle ORM",
-    "Tailwind CSS",
-    "shadcn ui",
-    "TypeScript",
-    "React Hook Form",
-    "Zod",
-  ];
+async function CategoriesList() {
+  const categories = await getCats();
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        {/* Hero Section */}
-        <Hero />
-
-        {/* Features Grid */}
-        <div className="grid md:grid-cols-2 gap-6 mb-12">
-          {features.map((feature, index) => (
-            <Card
-              key={index}
-              className="border-border/50 hover:border-border transition-colors"
-            >
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    {feature.icon}
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg">{feature.title}</CardTitle>
-                    <CardDescription>{feature.description}</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-2">
-                  {feature.items.map((item, itemIndex) => (
-                    <div key={itemIndex} className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span className="text-sm text-muted-foreground">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Tech Stack */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Tech Stack</CardTitle>
-            <CardDescription>
-              Built with modern technologies for performance, security, and
-              developer experience
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {techStack.map((tech, index) => (
-                <Badge key={index} variant="outline" className="px-3 py-1">
-                  {tech}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Footer */}
-        <div className="text-center mt-12 pt-8 border-t border-border/50">
-          <p className="text-muted-foreground">
-            Built with ❤️ by{" "}
-            <Link
-              href="https://zexa.app"
-              target="_blank"
-              className="text-primary hover:underline font-medium"
-            >
-              Zexa
-            </Link>
-          </p>
-        </div>
+    <section className="py-12">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold">Categories</h2>
+        <Link href="/categories" className="text-primary hover:underline">View All</Link>
       </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {categories.map((cat) => (
+          <Link key={cat.id} href={`/category/${cat.slug}`}>
+            <Card className="hover:bg-muted/50 transition-colors h-full flex items-center justify-center p-4 text-center">
+              <span className="font-semibold">{cat.name}</span>
+            </Card>
+          </Link>
+        ))}
+        {categories.length === 0 && (
+           <p className="text-muted-foreground col-span-full">No categories yet.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+async function LatestMCPs() {
+  const listings = await getListings(1, 8); // Page 1, 8 items
+
+  return (
+    <section className="py-12">
+       <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold">Latest MCP Servers</h2>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {listings.map((mcp) => (
+          <Card key={mcp.id} className="flex flex-col">
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                 <CardTitle className="text-lg truncate">{mcp.name}</CardTitle>
+                 {mcp.verificationBadge && <CheckCircle className="h-4 w-4 text-blue-500" />}
+              </div>
+              <CardDescription className="line-clamp-2">{mcp.shortDescription || mcp.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+               <div className="flex flex-wrap gap-2">
+                 {mcp.tags?.slice(0, 3).map((tag: string) => (
+                   <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+                 ))}
+               </div>
+            </CardContent>
+            <CardFooter>
+              <Button asChild className="w-full" variant="ghost">
+                <Link href={`/mcp/${mcp.slug}`}>View Details</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+         {listings.length === 0 && (
+           <p className="text-muted-foreground col-span-full">No listings yet.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+async function MCPOfTheWeek() {
+    // Placeholder logic for "MCP of the Week"
+    // Ideally this queries a specific flag or calculates based on views from the last 7 days.
+    // For now, just taking the first featured one.
+    const listings = await getListings(1, 1);
+    const mcp = listings[0];
+
+    if (!mcp) return null;
+
+    return (
+        <section className="py-12 bg-muted/30 rounded-lg p-8 my-8">
+            <div className="flex items-center gap-2 mb-4 text-yellow-500">
+                <Star className="fill-current" />
+                <h2 className="text-2xl font-bold text-foreground">MCP of the Week</h2>
+            </div>
+            <div className="flex flex-col md:flex-row gap-8 items-center">
+                <div className="flex-1">
+                    <h3 className="text-3xl font-bold mb-2">{mcp.name}</h3>
+                    <p className="text-lg text-muted-foreground mb-4">{mcp.description}</p>
+                    <Button size="lg" asChild>
+                        <Link href={`/mcp/${mcp.slug}`}>Check it out <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                    </Button>
+                </div>
+                 {/* Placeholder for an image/logo if we had one */}
+                <div className="w-full md:w-1/3 aspect-video bg-muted rounded-md flex items-center justify-center">
+                    <span className="text-muted-foreground">Featured Image</span>
+                </div>
+            </div>
+        </section>
+    )
+}
+
+export default function Home() {
+  return (
+    <div className="container mx-auto px-4">
+      <Hero />
+      <MCPOfTheWeek />
+      <CategoriesList />
+      <LatestMCPs />
     </div>
   );
-};
-
-export default HomePage;
+}
